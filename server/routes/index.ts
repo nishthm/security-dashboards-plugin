@@ -67,6 +67,18 @@ export function defineRoutes(router: IRouter, dataSourceEnabled: boolean) {
     current_password: schema.string(),
   });
 
+  const authFailureListenerSchema = schema.object({
+    type: schema.oneOf([schema.literal('username'), schema.literal('ip')]),
+    authentication_backend: schema.maybe(schema.nullable(schema.string())),
+    allowed_tries: schema.number({ min: 1, defaultValue: 10 }),
+    time_window_seconds: schema.number({ min: 0, defaultValue: 3600 }),
+    block_expiry_seconds: schema.number({ min: 0, defaultValue: 600 }),
+    max_blocked_clients: schema.number({ min: 1, defaultValue: 100_000 }),
+    max_tracked_clients: schema.number({ min: 1, defaultValue: 100_000 }),
+    ignore_hosts: schema.arrayOf(schema.string(), { defaultValue: [] }),
+    cluster_wide_enforcement: schema.maybe(schema.boolean()),
+  });
+
   const schemaMap: any = {
     internalusers: internalUserSchema,
     actiongroups: actionGroupSchema,
@@ -74,6 +86,7 @@ export function defineRoutes(router: IRouter, dataSourceEnabled: boolean) {
     roles: roleSchema,
     tenants: tenantSchema,
     account: accountSchema,
+    authfailurelisteners: authFailureListenerSchema,
   };
 
   function validateRequestBody(resourceName: string, requestBody: any): any {

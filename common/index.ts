@@ -90,6 +90,7 @@ export enum ResourceType {
   tenantsConfigureTab = 'tenantsConfigureTab',
   auth = 'auth',
   auditLogging = 'auditLogging',
+  rateLimiters = 'rateLimiters',
   apiTokens = 'apiTokens',
 }
 

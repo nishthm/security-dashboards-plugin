@@ -295,6 +295,9 @@ export const configSchema = schema.object({
   api_keys: schema.object({
     enabled: schema.boolean({ defaultValue: false }),
   }),
+  rate_limiters: schema.object({
+    enabled: schema.boolean({ defaultValue: false }),
+  }),
 });
 
 export type SecurityPluginConfigType = TypeOf<typeof configSchema>;
@@ -311,6 +314,7 @@ export const config: PluginConfigDescriptor<SecurityPluginConfigType> = {
     disabledTransportCategories: true,
     disabledRestCategories: true,
     api_keys: true,
+    rate_limiters: true,
   },
   schema: configSchema,
   deprecations: ({ rename, unused }) => [

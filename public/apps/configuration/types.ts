@@ -166,3 +166,29 @@ export interface ApiToken {
   revoked_at?: number;
   created_by?: string;
 }
+
+/**
+ * Config schema for an entry under `auth_failure_listeners` in the security plugin.
+ * Matches the shape accepted by `RateLimitersApiAction` (PUT /_plugins/_security/api/authfailurelisteners/{name}).
+ */
+export interface AuthFailureListener {
+  type: 'username' | 'ip';
+  authentication_backend?: 'internal' | null;
+  allowed_tries: number;
+  time_window_seconds: number;
+  block_expiry_seconds: number;
+  max_blocked_clients: number;
+  max_tracked_clients: number;
+  ignore_hosts?: string[];
+  // Reserved for the follow-up backend RFC (security#6544) — hidden in the form until the
+  // backend feature is detected at runtime.
+  cluster_wide_enforcement?: boolean;
+}
+
+/**
+ * A single row rendered by the Rate Limiters list view. Combines the listener config with its
+ * name (the map key from the API response).
+ */
+export interface AuthFailureListenerListItem extends AuthFailureListener {
+  name: string;
+}

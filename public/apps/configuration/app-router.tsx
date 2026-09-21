@@ -38,6 +38,7 @@ import { TenantList } from './panels/tenant-list/tenant-list';
 import { UserList } from './panels/user-list';
 import { ApiTokenList } from './panels/api-token-list';
 import { ApiTokenCreate } from './panels/api-token-create';
+import { RateLimitersList } from './panels/rate-limiters-list';
 import { Action, RouteItem, SubAction } from './types';
 import { ResourceType } from '../../../common';
 import { buildUrl } from './utils/url-builder';
@@ -87,6 +88,11 @@ export const ROUTE_MAP: { [key: string]: RouteItem } = {
     breadCrumbDisplayNameWithoutSecurityBase: 'Audit logs',
     href: buildUrl(ResourceType.auditLogging),
   },
+  [ResourceType.rateLimiters]: {
+    name: 'Rate limiters',
+    breadCrumbDisplayNameWithoutSecurityBase: 'Rate limiters',
+    href: buildUrl(ResourceType.rateLimiters),
+  },
   [ResourceType.apiTokens]: {
     name: 'API Keys',
     breadCrumbDisplayNameWithoutSecurityBase: 'API Keys',
@@ -94,7 +100,11 @@ export const ROUTE_MAP: { [key: string]: RouteItem } = {
   },
 };
 
-const getRouteList = (multitenancyEnabled: boolean, apiKeysEnabled: boolean = false) => {
+const getRouteList = (
+  multitenancyEnabled: boolean,
+  apiKeysEnabled: boolean = false,
+  rateLimitersEnabled: boolean = false
+) => {
   return [
     ROUTE_MAP.getStarted,
     ROUTE_MAP[ResourceType.auth],
@@ -103,12 +113,17 @@ const getRouteList = (multitenancyEnabled: boolean, apiKeysEnabled: boolean = fa
     ROUTE_MAP[ResourceType.permissions],
     ...(multitenancyEnabled ? [ROUTE_MAP[ResourceType.tenants]] : []),
     ROUTE_MAP[ResourceType.auditLogging],
+    ...(rateLimitersEnabled ? [ROUTE_MAP[ResourceType.rateLimiters]] : []),
     ...(apiKeysEnabled ? [ROUTE_MAP[ResourceType.apiTokens]] : []),
   ];
 };
 
-export const allNavPanelUrls = (multitenancyEnabled: boolean, apiKeysEnabled: boolean = false) =>
-  getRouteList(multitenancyEnabled, apiKeysEnabled)
+export const allNavPanelUrls = (
+  multitenancyEnabled: boolean,
+  apiKeysEnabled: boolean = false,
+  rateLimitersEnabled: boolean = false
+) =>
+  getRouteList(multitenancyEnabled, apiKeysEnabled, rateLimitersEnabled)
     .map((route) => route.href)
     .concat([
       buildUrl(ResourceType.auditLogging) + SUB_URL_FOR_GENERAL_SETTINGS_EDIT,
@@ -134,6 +149,7 @@ export const DataSourceContext = createContext<DataSourceContextType | null>(nul
 export function AppRouter(props: AppDependencies) {
   const multitenancyEnabled = props.config.multitenancy.enabled;
   const apiKeysEnabled = props.config.api_keys?.enabled ?? false;
+  const rateLimitersEnabled = props.config.rate_limiters?.enabled ?? false;
   const dataSourceEnabled = !!props.depsStart.dataSource?.dataSourceEnabled;
   const setGlobalBreadcrumbs = flow(getBreadcrumbs, props.coreStart.chrome.setBreadcrumbs);
   const dataSourceFromUrl = dataSourceEnabled ? getDataSourceFromUrl() : LocalCluster;
@@ -146,14 +162,18 @@ export function AppRouter(props: AppDependencies) {
       <Router>
         <EuiPage>
           {!props.coreStart.chrome.navGroup.getNavGroupEnabled() &&
-            allNavPanelUrls(multitenancyEnabled, apiKeysEnabled).map((route) => (
-              // Create different routes to update the 'selected' nav item .
-              <Route key={route} path={route} exact>
-                <EuiPageSideBar>
-                  <NavPanel items={getRouteList(multitenancyEnabled, apiKeysEnabled)} />
-                </EuiPageSideBar>
-              </Route>
-            ))}
+            allNavPanelUrls(multitenancyEnabled, apiKeysEnabled, rateLimitersEnabled).map(
+              (route) => (
+                // Create different routes to update the 'selected' nav item .
+                <Route key={route} path={route} exact>
+                  <EuiPageSideBar>
+                    <NavPanel
+                      items={getRouteList(multitenancyEnabled, apiKeysEnabled, rateLimitersEnabled)}
+                    />
+                  </EuiPageSideBar>
+                </Route>
+              )
+            )}
           <EuiPageBody>
             <Switch>
               <Route
@@ -257,6 +277,14 @@ export function AppRouter(props: AppDependencies) {
                   path={ROUTE_MAP.apiTokens.href}
                   render={() => {
                     return <ApiTokenList {...props} />;
+                  }}
+                />
+              )}
+              {rateLimitersEnabled && (
+                <Route
+                  path={ROUTE_MAP.rateLimiters.href}
+                  render={() => {
+                    return <RateLimitersList {...props} />;
                   }}
                 />
               )}
